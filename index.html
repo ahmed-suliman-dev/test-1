@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>☕ تحدي القهوة - إدارة فورية</title>
+    <style>
+        /* ============================================================
+           RESET & BASE
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Tajawal', system-ui, -apple-system, sans-serif;
+            background: #1a0e0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(145deg, #2c1810 0%, #1a0e0a 100%);
+            position: relative;
+            overflow-y: auto;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 380px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        /* ============================================================
+           ANIMATIONS
+           ============================================================ */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(0.5); opacity: 0.7; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-80px) scale(1.5); }
+        }
+
+        @keyframes confettiDrop {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(400px) rotate(720deg); opacity: 0; }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* ============================================================
+           SCROLLBAR
+           ============================================================ */
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #c8956c; border-radius: 2px; }
+
+        /* ============================================================
+           WELCOME SCREEN
+           ============================================================ */
+        .coffee-icon {
+            font-size: 72px;
+            margin-bottom: 10px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .cafe-name {
+            font-size: 14px;
+            color: #c8956c;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .main-title {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f5d6b3, #c8956c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .sub-title {
+            font-size: 16px;
+            color: #d4b8a0;
+            margin-bottom: 25px;
+        }
+
+        /* ============================================================
+           COUNTER BOX
+           ============================================================ */
+        .counter-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        .counter-label {
+            font-size: 14px;
+            color: #d4b8a0;
+        }
+
+        .counter-number {
+            font-size: 56px;
+            font-weight: 900;
+            color: #f5d6b3;
+            line-height: 1.2;
+        }
+
+        .counter-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .counter-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #c8956c, #f5d6b3);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .counter-detail {
+            font-size: 12px;
+            color: #8a7a6e;
+        }
+
+        /* ============================================================
+           PHONE INPUT
+           ============================================================ */
+        .phone-input-section {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .phone-input-section label {
+            display: block;
+            font-size: 14px;
+            color: #d4b8a0;
+            margin-bottom: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            transition: border-color 0.3s;
+        }
+
+        .input-group:focus-within {
+            border-color: #c8956c;
+        }
+
+        .input-prefix {
+            padding: 12px 15px;
+            color: #8a7a6e;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 12px 15px;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 16px;
+            font-family: inherit;
+            direction: ltr;
+        }
+
+        .input-group input::placeholder {
+            color: #5a4a3e;
+        }
+
+        /* ============================================================
+           BUTTONS
+           ============================================================ */
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            margin-top: 15px;
+            background: linear-gradient(135deg, #c8956c, #a67b5a);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 800;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(200, 149, 108, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            padding: 14px 40px;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #d4b8a0;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            border-color: #c8956c;
+            color: #c8956c;
+        }
+
+        .btn-copy {
+            padding: 8px 25px;
+            background: rgba(200, 149, 108, 0.2);
+            border: 1px solid rgba(200, 149, 108, 0.3);
+            border-radius: 8px;
+            color: #c8956c;
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-copy:hover {
+            background: rgba(200, 149, 108, 0.3);
+        }
+
+        .btn-dashboard {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 18px;
+            background: rgba(200, 149, 108, 0.15);
+            border: 1px solid rgba(200, 149, 108, 0.2);
+            border-radius: 12px;
+            color: #c8956c;
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 50;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+            display: none; /* مخفي - سيظهر فقط للأدمن */
+        }
+
+        .btn-dashboard.visible {
+            display: block;
+        }
+
+        .btn-dashboard:hover {
+            background: rgba(200, 149, 108, 0.25);
+            transform: scale(1.05);
+        }
+
+        .btn-admin-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            padding: 8px 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            color: #3a2a20;
+            font-size: 10px;
+            font-family: inherit;
+            cursor: default;
+            z-index: 50;
+        }
+
+        .terms {
+            font-size: 12px;
+            color: #5a4a3e;
+            margin-top: 12px;
+        }
+
+        .terms a {
+            color: #c8956c;
+            text-decoration: none;
+        }
+
+        /* ============================================================
+           ADMIN INDICATOR
+           ============================================================ */
+        .admin-indicator {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            border-radius: 20px;
+            color: #4CAF50;
+            font-size: 12px;
+            font-weight: 700;
+            z-index: 60;
+            backdrop-filter: blur(10px);
+        }
+
+        .admin-indicator.visible {
+            display: block;
+        }
+
+        /* ============================================================
+           VERIFICATION SCREEN
+           ============================================================ */
+        .verification-box {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 25px 20px;
+            margin-bottom: 20px;
+        }
+
+        .verification-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .verification-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #f5d6b3;
+        }
+
+        .verification-sub {
+            font-size: 14px;
+            color: #8a7a6e;
+            margin: 5px 0 15px 0;
+        }
+
+        .verification-phone {
+            font-size: 18px;
+            font-weight: 700;
+            color: #d4b8a0;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .otp-input-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .otp-input-group input {
+            width: 50px;
+            height: 60px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .otp-input-group input:focus {
+            border-color: #c8956c;
+        }
+
+        .otp-input-group input.correct {
+            border-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .otp-input-group input.wrong {
+            border-color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            animation: shake 0.3s ease;
+        }
+
+        .otp-timer {
+            font-size: 14px;
+            color: #5a4a3e;
+            margin-top: 10px;
+        }
+
+        .otp-timer span {
+            color: #c8956c;
+            font-weight: 700;
+        }
+
+        .btn-resend {
+            background: none;
+            border: none;
+            color: #c8956c;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: 10px;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+
+        .btn-resend:hover:not(:disabled) {
+            opacity: 1;
+        }
+
+        .btn-resend:disabled {
+            cursor: not-allowed;
+            opacity: 0.3;
+        }
+
+        /* ============================================================
+           GAME SCREEN
+           ============================================================ */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            margin-bottom: 10px;
+        }
+
+        .game-timer {
+            font-size: 24px;
+            font-weight: 900;
+            color: #f5d6b3;
+        }
+
+        .game-timer.warning {
+            color: #ff6b6b;
+            animation: pulse 0.5s ease-in-out infinite;
+        }
+
+        .game-score {
+            font-size: 20px;
+            font-weight: 700;
+            color: #d4b8a0;
+        }
+
+        .game-target {
+            font-size: 14px;
+            color: #8a7a6e;
+            margin-bottom: 10px;
+        }
+
+        .game-area {
+            width: 100%;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            touch-action: none;
+        }
+
+        .game-item {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none;
+        }
+
+        .game-item:active {
+            transform: scale(0.85);
+        }
+
+        .game-item.coffee {
+            background: radial-gradient(circle at 30% 30%, #6b4226, #3d2516);
+            box-shadow: 0 4px 15px rgba(107, 66, 38, 0.4);
+        }
+
+        .game-item.coffee::after {
+            content: '☕';
+        }
+
+        .game-item.distractor {
+            background: radial-gradient(circle at 30% 30%, #4a4a4a, #2a2a2a);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-item.distractor::after {
+            content: '🍪';
+        }
+
+        .game-item.distractor:nth-child(2n)::after {
+            content: '🥐';
+        }
+
+        .game-item.distractor:nth-child(3n)::after {
+            content: '🧁';
+        }
+
+        .game-item.pop {
+            animation: pop 0.3s ease forwards;
+        }
+
+        .game-item .score-anim {
+            position: absolute;
+            font-size: 24px;
+            font-weight: 900;
+            pointer-events: none;
+            z-index: 100;
+            animation: floatUp 0.8s ease forwards;
+        }
+
+        .game-instruction {
+            font-size: 13px;
+            color: #5a4a3e;
+            margin-top: 10px;
+        }
+
+        /* ============================================================
+           RESULT SCREEN
+           ============================================================ */
+        .result-container {
+            padding: 30px 20px;
+        }
+
+        .result-icon {
+            font-size: 80px;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 5px;
+        }
+
+        .result-title.win {
+            color: #f5d6b3;
+        }
+
+        .result-title.lose {
+            color: #d4b8a0;
+        }
+
+        .result-score {
+            font-size: 16px;
+            color: #d4b8a0;
+            margin-bottom: 20px;
+        }
+
+        .result-prize-box {
+            background: linear-gradient(135deg, rgba(200, 149, 108, 0.15), rgba(200, 149, 108, 0.05));
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(200, 149, 108, 0.2);
+            margin-bottom: 15px;
+        }
+
+        .prize-label {
+            font-size: 13px;
+            color: #8a7a6e;
+        }
+
+        .prize-value {
+            font-size: 28px;
+            font-weight: 900;
+            color: #f5d6b3;
+        }
+
+        .result-coupon-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px dashed rgba(200, 149, 108, 0.3);
+        }
+
+        .coupon-label {
+            font-size: 13px;
+            color: #8a7a6e;
+        }
+
+        .coupon-code {
+            font-size: 24px;
+            font-weight: 900;
+            color: #f5d6b3;
+            letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+            margin: 5px 0;
+        }
+
+        /* ============================================================
+           COMPLETED SCREEN
+           ============================================================ */
+        .completed-icon {
+            font-size: 80px;
+            margin-bottom: 15px;
+        }
+
+        .completed-title {
+            font-size: 32px;
+            font-weight: 900;
+            color: #f5d6b3;
+        }
+
+        .completed-text {
+            font-size: 18px;
+            color: #d4b8a0;
+            margin: 5px 0;
+        }
+
+        .completed-sub {
+            font-size: 14px;
+            color: #5a4a3e;
+        }
+
+        /* ============================================================
+           NOTIFICATIONS
+           ============================================================ */
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .notification.success {
+            background: #2d6a4f;
+            color: #d8f3dc;
+        }
+
+        .notification.error {
+            background: #6b2d2d;
+            color: #fcd5d5;
+        }
+
+        .notification.info {
+            background: #2d3d6b;
+            color: #d8e3f3;
+        }
+
+        /* ============================================================
+           CONFETTI
+           ============================================================ */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -20px;
+            animation: confettiDrop linear forwards;
+        }
+
+        /* ============================================================
+           DASHBOARD OVERLAY
+           ============================================================ */
+        .dashboard-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(15px);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .dashboard-overlay.active {
+            display: flex;
+        }
+
+        .dashboard-panel {
+            background: linear-gradient(160deg, #2c1810, #1a0e0a);
+            border-radius: 24px;
+            padding: 30px;
+            max-width: 850px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+        }
+
+        .dashboard-panel h2 {
+            font-size: 24px;
+            color: #f5d6b3;
+            margin-bottom: 5px;
+        }
+
+        .dashboard-panel .sub {
+            color: #8a7a6e;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-close {
+            float: left;
+            background: none;
+            border: none;
+            color: #5a4a3e;
+            font-size: 28px;
+            cursor: pointer;
+            transition: color 0.3s;
+            line-height: 1;
+        }
+
+        .dashboard-close:hover {
+            color: #c8956c;
+        }
+
+        .admin-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            background: linear-gradient(135deg, #4CAF50, #2d6a4f);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fff;
+            margin-right: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 900;
+            color: #f5d6b3;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: #8a7a6e;
+            margin-top: 4px;
+        }
+
+        /* Admin Actions - Reset Button */
+        .admin-actions {
+            margin: 15px 0 20px 0;
+            padding: 20px;
+            background: rgba(255, 107, 107, 0.05);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 107, 107, 0.1);
+        }
+
+        .admin-actions h3 {
+            font-size: 16px;
+            color: #ff6b6b;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-actions .warning-text {
+            font-size: 13px;
+            color: #8a7a6e;
+            margin-bottom: 12px;
+        }
+
+        .btn-danger {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ff6b6b, #c0392b);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 800;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .btn-danger:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-danger:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-danger.confirm {
+            background: linear-gradient(135deg, #c0392b, #922B21);
+            animation: pulse 0.5s ease-in-out 3;
+        }
+
+        /* Search Section */
+        .search-section {
+            margin: 15px 0 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .search-section h3 {
+            font-size: 16px;
+            color: #d4b8a0;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-section h3 small {
+            font-size: 12px;
+            color: #5a4a3e;
+            font-weight: 400;
+        }
+
+        .search-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-group input {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            outline: none;
+            transition: border-color 0.3s;
+            direction: ltr;
+        }
+
+        .search-group input:focus {
+            border-color: #c8956c;
+        }
+
+        .search-group input::placeholder {
+            color: #5a4a3e;
+            font-family: 'Segoe UI', 'Tajawal', sans-serif;
+        }
+
+        .btn-search {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #c8956c, #a67b5a);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 80px;
+        }
+
+        .btn-search:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 15px rgba(200, 149, 108, 0.3);
+        }
+
+        .btn-search.secondary {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-search.secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .search-result {
+            margin-top: 12px;
+            padding: 15px;
+            border-radius: 12px;
+            display: none;
+            text-align: right;
+            font-size: 14px;
+        }
+
+        .search-result.show {
+            display: block;
+        }
+
+        .search-result.found {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.2);
+        }
+
+        .search-result.not-found {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.2);
+        }
+
+        .search-result .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .search-result .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .search-result .detail-label {
+            color: #8a7a6e;
+            font-size: 13px;
+        }
+
+        .search-result .detail-value {
+            color: #f5d6b3;
+            font-weight: 700;
+        }
+
+        .search-result .detail-value.used {
+            color: #4CAF50;
+        }
+
+        .search-result .detail-value.unused {
+            color: #f5d6b3;
+        }
+
+        .search-result .detail-value.prize-high {
+            color: #ffd93d;
+        }
+
+        .search-result .action-btn {
+            margin-top: 12px;
+            padding: 10px 20px;
+            background: #4CAF50;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .search-result .action-btn:hover {
+            background: #43a047;
+            transform: scale(1.01);
+        }
+
+        .search-result .action-btn:disabled {
+            background: #5a4a3e;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        .dashboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .dashboard-table th {
+            text-align: right;
+            padding: 8px 6px;
+            color: #8a7a6e;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .dashboard-table td {
+            padding: 8px 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            color: #d4b8a0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .badge-used {
+            background: rgba(76, 175, 80, 0.15);
+            color: #4CAF50;
+        }
+
+        .badge-unused {
+            background: rgba(245, 214, 179, 0.15);
+            color: #f5d6b3;
+        }
+
+        .badge-verified {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+        }
+
+        .badge-pending {
+            background: rgba(255, 217, 61, 0.15);
+            color: #ffd93d;
+        }
+
+        .text-center { text-align: center; }
+        .text-muted { color: #5a4a3e; }
+        .mt-10 { margin-top: 10px; }
+        .mb-10 { margin-bottom: 10px; }
+        .flex-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 480px) {
+            .game-area { height: 350px; }
+            .game-item { width: 50px; height: 50px; font-size: 26px; }
+            .main-title { font-size: 26px; }
+            .counter-number { font-size: 44px; }
+            .dashboard-panel { padding: 16px; }
+            .stats-grid { grid-template-columns: repeat(3, 1fr); }
+            .otp-input-group input { width: 40px; height: 50px; font-size: 20px; }
+            .dashboard-table { font-size: 10px; }
+            .dashboard-table th, .dashboard-table td { padding: 4px 3px; }
+        }
+
+        @media (max-width: 380px) {
+            .game-area { height: 300px; }
+            .game-item { width: 44px; height: 44px; font-size: 22px; }
+            .otp-input-group input { width: 35px; height: 44px; font-size: 18px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    ADMIN INDICATOR - يظهر عند تسجيل الدخول كأدمن
+    ============================================================ -->
+    <div id="adminIndicator" class="admin-indicator">👑 الأدمن</div>
+
+    <!-- ============================================================
+    NOTIFICATION CONTAINER
+    ============================================================ -->
+    <div id="notificationContainer"></div>
+
+    <!-- ============================================================
+    CONFETTI CONTAINER
+    ============================================================ -->
+    <div id="confettiContainer" class="confetti-container"></div>
+
+    <!-- ============================================================
+    SCREEN 1: WELCOME
+    ============================================================ -->
+    <div id="welcomeScreen" class="screen active">
+        <div class="container">
+            <div class="coffee-icon">☕</div>
+            <div class="cafe-name">كوفي الجلسة</div>
+            <h1 class="main-title">🎮 تحدي القهوة</h1>
+            <p class="sub-title">خذ قهوتك... واختبر حظك!</p>
+
+            <div class="counter-box">
+                <div class="counter-label">🔥 الفرص المتبقية</div>
+                <div class="counter-number" id="remainingCounter">50</div>
+                <div class="counter-bar">
+                    <div class="counter-progress" id="progressBar" style="width: 100%"></div>
+                </div>
+                <div class="counter-detail">من أصل 50 مشاركة</div>
+            </div>
+
+            <div class="phone-input-section">
+                <label for="phoneInput">📱 أدخل رقم جوالك</label>
+                <div class="input-group">
+                    <span class="input-prefix">+966</span>
+                    <input type="tel" id="phoneInput" placeholder="5XXXXXXXX" maxlength="9" pattern="[0-9]{9}" inputmode="numeric">
+                </div>
+                <button id="sendOtpBtn" class="btn-primary">📨 أرسل كود التحقق</button>
+                <p class="terms">سنرسل لك كود تحقق عبر SMS لتأكيد رقمك</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    SCREEN 2: VERIFICATION
+    ============================================================ -->
+    <div id="verificationScreen" class="screen">
+        <div class="container">
+            <div class="verification-box">
+                <div class="verification-icon">📨</div>
+                <h2 class="verification-title">تحقق من رقم جوالك</h2>
+                <p class="verification-sub">أدخل الكود المرسل إلى</p>
+                <div class="verification-phone" id="verificationPhone">05XXXXXXXX</div>
+
+                <div class="otp-input-group" id="otpGroup">
+                    <input type="text" maxlength="1" class="otp-input" data-index="0" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-input" data-index="1" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-input" data-index="2" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-input" data-index="3" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-input" data-index="4" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-input" data-index="5" inputmode="numeric">
+                </div>
+
+                <div class="otp-timer">
+                    ⏳ يمكنك إعادة الإرسال بعد <span id="otpTimer">60</span> ثانية
+                </div>
+
+                <button id="verifyOtpBtn" class="btn-primary">✅ تحقق</button>
+                <button id="resendOtpBtn" class="btn-resend" disabled>🔄 إعادة إرسال الكود</button>
+                <button class="btn-secondary mt-10" onclick="goBackToWelcome()">🔙 تغيير الرقم</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    SCREEN 3: GAME
+    ============================================================ -->
+    <div id="gameScreen" class="screen">
+        <div class="container">
+            <div class="game-header">
+                <span class="game-timer" id="timerDisplay">15</span>
+                <span class="game-score">⭐ <span id="scoreDisplay">0</span></span>
+            </div>
+            <div class="game-target">
+                🎯 الهدف: <span id="targetScore">10</span> أكواب
+            </div>
+            <div class="game-area" id="gameArea"></div>
+            <div class="game-instruction">☕ اضغط على أكواب القهوة فقط!</div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    SCREEN 4: RESULT
+    ============================================================ -->
+    <div id="resultScreen" class="screen">
+        <div class="container result-container">
+            <div class="result-icon" id="resultIcon">🎉</div>
+            <h2 class="result-title win" id="resultTitle">مبروك!</h2>
+            <div class="result-score">
+                النقاط: <span id="finalScore">0</span>
+            </div>
+            <div class="result-prize-box">
+                <div class="prize-label">🎁 جائزتك</div>
+                <div class="prize-value" id="prizeValue">خصم 20%</div>
+            </div>
+            <div class="result-coupon-box">
+                <div class="coupon-label">🔑 كود الخصم</div>
+                <div class="coupon-code" id="couponCode">COF-XXXXX</div>
+                <button class="btn-copy" onclick="copyCoupon()">📋 نسخ</button>
+            </div>
+            <button class="btn-secondary" onclick="resetGame()">🔄 العب مرة أخرى</button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    SCREEN 5: COMPLETED
+    ============================================================ -->
+    <div id="completedScreen" class="screen">
+        <div class="container">
+            <div class="completed-icon">🔒</div>
+            <h1 class="completed-title">انتهى التحدي!</h1>
+            <p class="completed-text">شكراً لكل من شارك معنا ❤️☕</p>
+            <p class="completed-sub">نحن سعداء بمشاركتكم وننتظركم في كوفي الجلسة</p>
+            <button class="btn-secondary mt-10" onclick="resetGame()">🔄 العودة للصفحة الرئيسية</button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    DASHBOARD BUTTON - يظهر فقط للأدمن
+    ============================================================ -->
+    <button id="dashboardBtn" class="btn-dashboard" onclick="openDashboard()">📊 لوحة الإدارة</button>
+
+    <!-- ============================================================
+    HINT - تذكير برقم الأدمن
+    ============================================================ -->
+    <div class="btn-admin-hint">🔑 الأدمن: 051234567</div>
+
+    <!-- ============================================================
+    DASHBOARD OVERLAY
+    ============================================================ -->
+    <div id="dashboardOverlay" class="dashboard-overlay">
+        <div class="dashboard-panel">
+            <button class="dashboard-close" onclick="closeDashboard()">✕</button>
+            <div class="flex-wrap" style="justify-content: space-between; align-items: center;">
+                <div>
+                    <h2>📊 لوحة الإدارة</h2>
+                    <p class="sub">إحصائيات وتفاصيل حملة تحدي القهوة</p>
+                </div>
+                <span class="admin-badge" id="adminStatusBadge">👑 الأدمن</span>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-number" id="statTotal">0</div>
+                    <div class="stat-label">إجمالي المشاركات</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="statRemaining">50</div>
+                    <div class="stat-label">المتبقي</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="statWinners">0</div>
+                    <div class="stat-label">الفائزين</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="statUsed">0</div>
+                    <div class="stat-label">الكوبونات المستخدمة</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="statVerified">0</div>
+                    <div class="stat-label">📱 موثقين</div>
+                </div>
+            </div>
+
+            <!-- Admin Actions -->
+            <div class="admin-actions">
+                <h3>⚙️ إدارة الحملة</h3>
+                <div class="warning-text">⚠️ إعادة التعيين تحذف جميع البيانات: المشاركات، الكوبونات، والإحصائيات</div>
+                <button id="resetBtn" class="btn-danger" onclick="resetAllData()">
+                    🗑️ إعادة تعيين جميع البيانات
+                </button>
+                <div id="resetConfirm" style="display: none; margin-top: 10px;">
+                    <p style="color: #ff6b6b; font-weight: 700; margin-bottom: 10px;">⚠️ هل أنت متأكد؟ هذا الإجراء لا يمكن التراجع عنه!</p>
+                    <div style="display: flex; gap: 10px; justify-content: center;">
+                        <button class="btn-danger confirm" onclick="confirmReset()" style="padding: 10px 30px; font-size: 14px;">
+                            ✅ نعم، تأكيد الحذف
+                        </button>
+                        <button class="btn-secondary" onclick="cancelReset()" style="padding: 10px 30px; font-size: 14px;">
+                            ❌ إلغاء
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Section -->
+            <div class="search-section">
+                <h3>🔍 البحث عن مشارك <small>— كود الخصم أو رقم الجوال</small></h3>
+                <div class="search-group">
+                    <input type="text" id="searchInput" placeholder="مثال: COF-A1B2C أو 05XXXXXXXX" dir="ltr">
+                    <button class="btn-search" onclick="searchParticipant()">🔍 بحث</button>
+                    <button class="btn-search secondary" onclick="clearSearch()">✕ مسح</button>
+                </div>
+                <div id="searchResult" class="search-result"></div>
+            </div>
+
+            <!-- Participants Table -->
+            <div class="table-wrap">
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>رقم الجوال</th>
+                            <th>النقاط</th>
+                            <th>الجائزة</th>
+                            <th>الكود</th>
+                            <th>التوثيق</th>
+                            <th>الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboardTableBody">
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">لا توجد مشاركات حتى الآن</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        /**
+         * ============================================================
+         * COFFEE GAME CHALLENGE - دخول فوري للأدمن
+         * ============================================================
+         * - اكتب 051234567 في حقل الجوال
+         * - اضغط أرسل كود التحقق
+         * - يفتح لوحة الإدارة فوراً
+         * ============================================================
+         */
+
+        // ============================================================
+        // CONFIG
+        // ============================================================
+        const CONFIG = {
+            GAME_DURATION: 15,
+            TARGET_SCORE: 10,
+            MAX_PARTICIPANTS: 50,
+            STORAGE_KEY: 'coffeeGameData',
+            ADMIN_PHONE: '1234',
+            USE_REAL_SMS: false,
+            PRIZES: {
+                '90-100': { label: '☕ مشروب مجاني', discount: '100%', emoji: '🌟' },
+                '75-89': { label: '🔥 خصم 30%', discount: '30%', emoji: '🔥' },
+                '50-74': { label: '🥈 خصم 20%', discount: '20%', emoji: '🥈' },
+                '0-49': { label: '🎁 خصم 10%', discount: '10%', emoji: '🎁' }
+            }
+        };
+
+        // ============================================================
+        // STATE
+        // ============================================================
+        let state = {
+            phone: '',
+            score: 0,
+            timer: CONFIG.GAME_DURATION,
+            isPlaying: false,
+            timerInterval: null,
+            gameItems: [],
+            clickedItems: new Set(),
+            participants: [],
+            campaign: {
+                currentParticipants: 0,
+                maxParticipants: CONFIG.MAX_PARTICIPANTS,
+                status: 'active'
+            },
+            isAdmin: false,
+            otpCode: '',
+            otpTimer: 60,
+            otpInterval: null,
+            isVerified: false,
+            pendingPhone: '',
+            resetConfirmMode: false
+        };
+
+        // ============================================================
+        // DOM REFS
+        // ============================================================
+        const $ = id => document.getElementById(id);
+        const dom = {
+            welcome: $('welcomeScreen'),
+            verification: $('verificationScreen'),
+            game: $('gameScreen'),
+            result: $('resultScreen'),
+            completed: $('completedScreen'),
+            remaining: $('remainingCounter'),
+            progress: $('progressBar'),
+            phoneInput: $('phoneInput'),
+            sendOtpBtn: $('sendOtpBtn'),
+            verificationPhone: $('verificationPhone'),
+            otpInputs: document.querySelectorAll('.otp-input'),
+            verifyOtpBtn: $('verifyOtpBtn'),
+            resendOtpBtn: $('resendOtpBtn'),
+            otpTimer: $('otpTimer'),
+            timer: $('timerDisplay'),
+            score: $('scoreDisplay'),
+            gameArea: $('gameArea'),
+            targetScore: $('targetScore'),
+            finalScore: $('finalScore'),
+            prizeValue: $('prizeValue'),
+            couponCode: $('couponCode'),
+            resultIcon: $('resultIcon'),
+            resultTitle: $('resultTitle'),
+            notification: $('notificationContainer'),
+            confetti: $('confettiContainer'),
+            dashboard: $('dashboardOverlay'),
+            tableBody: $('dashboardTableBody'),
+            statTotal: $('statTotal'),
+            statRemaining: $('statRemaining'),
+            statWinners: $('statWinners'),
+            statUsed: $('statUsed'),
+            statVerified: $('statVerified'),
+            adminStatus: $('adminStatusBadge'),
+            adminIndicator: $('adminIndicator'),
+            dashboardBtn: $('dashboardBtn'),
+            searchInput: $('searchInput'),
+            searchResult: $('searchResult'),
+            resetBtn: $('resetBtn'),
+            resetConfirm: $('resetConfirm')
+        };
+
+        // ============================================================
+        // STORAGE FUNCTIONS
+        // ============================================================
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    state.participants = data.participants || [];
+                    state.campaign = data.campaign || {
+                        currentParticipants: 0,
+                        maxParticipants: CONFIG.MAX_PARTICIPANTS,
+                        status: 'active'
+                    };
+                    return true;
+                }
+            } catch (e) { console.warn('Failed to load data:', e); }
+            return false;
+        }
+
+        function saveData() {
+            try {
+                const data = {
+                    participants: state.participants,
+                    campaign: state.campaign
+                };
+                localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(data));
+            } catch (e) { console.warn('Failed to save data:', e); }
+        }
+
+        // ============================================================
+        // RESET ALL DATA
+        // ============================================================
+        function resetAllData() {
+            if (!state.isAdmin) {
+                showNotification('⚠️ فقط الأدمن يمكنه إعادة التعيين', 'error');
+                return;
+            }
+
+            if (!state.resetConfirmMode) {
+                state.resetConfirmMode = true;
+                dom.resetConfirm.style.display = 'block';
+                dom.resetBtn.textContent = '⚠️ تأكيد الحذف (اضغط مرتين)';
+                dom.resetBtn.className = 'btn-danger confirm';
+                showNotification('⚠️ اضغط مرة أخرى لتأكيد حذف جميع البيانات', 'error');
+                return;
+            }
+
+            confirmReset();
+        }
+
+        function confirmReset() {
+            state.participants = [];
+            state.campaign = {
+                currentParticipants: 0,
+                maxParticipants: CONFIG.MAX_PARTICIPANTS,
+                status: 'active'
+            };
+            saveData();
+
+            state.isAdmin = false;
+            state.resetConfirmMode = false;
+            dom.resetConfirm.style.display = 'none';
+            dom.resetBtn.textContent = '🗑️ إعادة تعيين جميع البيانات';
+            dom.resetBtn.className = 'btn-danger';
+            dom.adminIndicator.classList.remove('visible');
+            dom.dashboardBtn.classList.remove('visible');
+
+            updateUI();
+            renderDashboard();
+            showNotification('✅ تم إعادة تعيين جميع البيانات بنجاح!', 'success');
+
+            setTimeout(() => {
+                closeDashboard();
+                showScreen('welcomeScreen');
+            }, 1000);
+        }
+
+        function cancelReset() {
+            state.resetConfirmMode = false;
+            dom.resetConfirm.style.display = 'none';
+            dom.resetBtn.textContent = '🗑️ إعادة تعيين جميع البيانات';
+            dom.resetBtn.className = 'btn-danger';
+        }
+
+        // ============================================================
+        // HELPER FUNCTIONS
+        // ============================================================
+        function generateCoupon() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = 'COF-';
+            for (let i = 0; i < 5; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function getPrize(score) {
+            if (score >= 90) return CONFIG.PRIZES['90-100'];
+            if (score >= 75) return CONFIG.PRIZES['75-89'];
+            if (score >= 50) return CONFIG.PRIZES['50-74'];
+            return CONFIG.PRIZES['0-49'];
+        }
+
+        function getRemaining() {
+            return CONFIG.MAX_PARTICIPANTS - state.campaign.currentParticipants;
+        }
+
+        function isCampaignActive() {
+            return state.campaign.status === 'active' && getRemaining() > 0;
+        }
+
+        function findParticipantByPhone(phone) {
+            const normalized = phone.replace(/\s/g, '');
+            return state.participants.find(p => p.phone === normalized);
+        }
+
+        function findParticipantByCoupon(code) {
+            const normalized = code.trim().toUpperCase();
+            return state.participants.find(p => p.couponCode === normalized);
+        }
+
+        function findParticipant(query) {
+            query = query.trim();
+            if (query.toUpperCase().startsWith('COF-')) {
+                return findParticipantByCoupon(query);
+            }
+            const phone = query.replace(/\s/g, '');
+            if (phone.startsWith('05') || phone.startsWith('5')) {
+                return findParticipantByPhone(phone);
+            }
+            return null;
+        }
+
+        function formatPhone(phone) {
+            const cleaned = phone.replace(/\D/g, '');
+            if (cleaned.startsWith('5') && cleaned.length === 9) return '05' + cleaned;
+            if (cleaned.startsWith('05') && cleaned.length === 10) return cleaned;
+            return '05' + cleaned;
+        }
+
+        function normalizePhoneForCompare(phone) {
+            return String(phone || '').replace(/\D/g, '');
+        }
+
+        function isAdminPhone(phone) {
+            const candidate = normalizePhoneForCompare(phone);
+            const admin = normalizePhoneForCompare(CONFIG.ADMIN_PHONE);
+            const variants = new Set([admin]);
+
+            if (admin.startsWith('966')) {
+                variants.add(admin.slice(3));
+                variants.add('0' + admin.slice(3));
+            } else if (admin.startsWith('0')) {
+                variants.add(admin.slice(1));
+                variants.add('966' + admin.slice(1));
+            } else {
+                variants.add('0' + admin);
+                variants.add('966' + admin);
+            }
+
+            return variants.has(candidate);
+        }
+
+        function generateOTP() {
+            return String(Math.floor(100000 + Math.random() * 900000));
+        }
+
+        // ============================================================
+        // ADMIN LOGIN - دخول فوري
+        // ============================================================
+        function loginAdmin() {
+            state.isAdmin = true;
+            dom.adminIndicator.classList.add('visible');
+            dom.dashboardBtn.classList.add('visible');
+            dom.adminStatus.textContent = '👑 الأدمن';
+            showNotification('✅ تم الدخول كأدمن', 'success');
+            dom.phoneInput.value = '';
+
+            // فتح لوحة الإدارة فوراً
+            setTimeout(() => {
+                openDashboard();
+            }, 300);
+        }
+
+        // ============================================================
+        // SMS SERVICE
+        // ============================================================
+        async function sendSMS(phone, otp) {
+            if (CONFIG.USE_REAL_SMS) {
+                try {
+                    const response = await fetch('/api/send-sms', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ phone, otp })
+                    });
+                    const result = await response.json();
+                    return result.success;
+                } catch (error) {
+                    console.error('SMS sending failed:', error);
+                    return false;
+                }
+            } else {
+                console.log(`📨 [SMS] كود التحقق لـ ${phone}: ${otp}`);
+                showNotification(`📨 تم إرسال كود التحقق: ${otp} (محاكاة)`, 'info');
+                return true;
+            }
+        }
+
+        // ============================================================
+        // UI FUNCTIONS
+        // ============================================================
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const el = document.getElementById(screenId);
+            if (el) el.classList.add('active');
+        }
+
+        function updateUI() {
+            const remaining = getRemaining();
+            dom.remaining.textContent = remaining;
+            const percent = (remaining / CONFIG.MAX_PARTICIPANTS) * 100;
+            dom.progress.style.width = Math.max(0, percent) + '%';
+
+            if (remaining <= 0 && state.campaign.status === 'active') {
+                state.campaign.status = 'completed';
+                saveData();
+                showScreen('completedScreen');
+                return true;
+            }
+            return false;
+        }
+
+        function showNotification(message, type = 'success') {
+            const el = document.createElement('div');
+            el.className = `notification ${type}`;
+            el.textContent = message;
+            dom.notification.appendChild(el);
+            void el.offsetWidth;
+            el.classList.add('show');
+            setTimeout(() => {
+                el.classList.remove('show');
+                setTimeout(() => el.remove(), 400);
+            }, 4000);
+        }
+
+        function showConfetti(count = 60) {
+            const colors = ['#f5d6b3', '#c8956c', '#ff6b6b', '#4CAF50', '#ffd93d', '#6c5ce7', '#ff9ff3'];
+            const container = dom.confetti;
+            container.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                const size = 6 + Math.random() * 8;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const left = Math.random() * 100;
+                const duration = 1.5 + Math.random() * 2;
+                const delay = Math.random() * 0.8;
+                const rotation = Math.random() * 360;
+                piece.style.cssText = `
+                    left: ${left}%;
+                    width: ${size}px;
+                    height: ${size * 0.6}px;
+                    background: ${color};
+                    border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+                    animation-duration: ${duration}s;
+                    animation-delay: ${delay}s;
+                    transform: rotate(${rotation}deg);
+                `;
+                container.appendChild(piece);
+            }
+            setTimeout(() => container.innerHTML = '', 4000);
+        }
+
+        // ============================================================
+        // OTP / VERIFICATION LOGIC
+        // ============================================================
+        function goBackToWelcome() {
+            clearOtpTimer();
+            showScreen('welcomeScreen');
+            dom.phoneInput.value = '';
+            dom.sendOtpBtn.disabled = false;
+            dom.sendOtpBtn.innerHTML = '📨 أرسل كود التحقق';
+            state.pendingPhone = '';
+            dom.otpInputs.forEach(inp => inp.value = '');
+        }
+
+        function clearOtpTimer() {
+            if (state.otpInterval) {
+                clearInterval(state.otpInterval);
+                state.otpInterval = null;
+            }
+            state.otpTimer = 60;
+            dom.otpTimer.textContent = '60';
+            dom.resendOtpBtn.disabled = true;
+        }
+
+        function startOtpTimer() {
+            clearOtpTimer();
+            state.otpTimer = 60;
+            dom.otpTimer.textContent = '60';
+            dom.resendOtpBtn.disabled = true;
+
+            state.otpInterval = setInterval(() => {
+                state.otpTimer--;
+                dom.otpTimer.textContent = state.otpTimer;
+                if (state.otpTimer <= 0) {
+                    clearInterval(state.otpInterval);
+                    state.otpInterval = null;
+                    dom.resendOtpBtn.disabled = false;
+                }
+            }, 1000);
+        }
+
+        async function sendOtp() {
+            const rawPhone = dom.phoneInput.value.trim();
+            const normalized = normalizePhoneForCompare(rawPhone);
+            const adminValue = normalizePhoneForCompare(CONFIG.ADMIN_PHONE);
+
+            // إذا كان رقم الادمن مضبوطاً كقيمة قصيرة مثل 1234، يسمح بالدخول فوراً
+            if (normalized === adminValue) {
+                loginAdmin();
+                return;
+            }
+
+            if (!rawPhone.match(/^5\d{8}$/)) {
+                showNotification('⚠️ الرقم غير صحيح. أدخل 5XXXXXXXX (9 أرقام)', 'error');
+                return;
+            }
+
+            const fullPhone = formatPhone(rawPhone);
+
+            // ============================================================
+            // 🔑 التحقق من رقم الأدمن - دخول فوري بدون كود
+            // ============================================================
+            if (isAdminPhone(fullPhone)) {
+                loginAdmin();
+                return;
+            }
+
+            // التحقق من الحملة
+            if (!isCampaignActive()) {
+                showScreen('completedScreen');
+                return;
+            }
+
+            // التحقق من أن الرقم لم يشارك مسبقاً
+            const existing = findParticipantByPhone(fullPhone);
+            if (existing) {
+                showNotification('⚠️ هذا الرقم سبق له المشاركة! شكراً لك ❤️', 'error');
+                return;
+            }
+
+            // توليد كود تحقق
+            const otp = generateOTP();
+            state.otpCode = otp;
+            state.pendingPhone = fullPhone;
+
+            // إرسال SMS
+            dom.sendOtpBtn.disabled = true;
+            dom.sendOtpBtn.innerHTML = '⏳ جاري الإرسال...';
+
+            const sent = await sendSMS(fullPhone, otp);
+
+            dom.sendOtpBtn.disabled = false;
+            dom.sendOtpBtn.innerHTML = '📨 أرسل كود التحقق';
+
+            if (!sent) {
+                showNotification('⚠️ فشل إرسال الكود، حاول مرة أخرى', 'error');
+                return;
+            }
+
+            dom.verificationPhone.textContent = fullPhone;
+            dom.otpInputs.forEach(inp => inp.value = '');
+            dom.otpInputs[0].focus();
+            showScreen('verificationScreen');
+            startOtpTimer();
+            showNotification('📨 تم إرسال كود التحقق إلى جوالك', 'info');
+        }
+
+        function handleOtpInput(e) {
+            const input = e.target;
+            const index = parseInt(input.dataset.index);
+            const value = input.value;
+
+            if (!/^\d$/.test(value) && value !== '') {
+                input.value = '';
+                return;
+            }
+
+            if (value && index < dom.otpInputs.length - 1) {
+                dom.otpInputs[index + 1].focus();
+            }
+
+            if (e.key === 'Backspace' && !value && index > 0) {
+                dom.otpInputs[index - 1].focus();
+                dom.otpInputs[index - 1].value = '';
+            }
+        }
+
+        function getOtpValue() {
+            let code = '';
+            dom.otpInputs.forEach(inp => code += inp.value);
+            return code;
+        }
+
+        function verifyOtp() {
+            const entered = getOtpValue();
+
+            if (entered.length < 6) {
+                showNotification('⚠️ الرجاء إدخال الكود كاملاً (6 أرقام)', 'error');
+                return;
+            }
+
+            if (entered === state.otpCode) {
+                state.isVerified = true;
+                dom.otpInputs.forEach(inp => inp.className = 'otp-input correct');
+                showNotification('✅ تم التحقق من رقمك بنجاح!', 'success');
+
+                setTimeout(() => {
+                    state.phone = state.pendingPhone;
+                    startGame();
+                }, 500);
+            } else {
+                dom.otpInputs.forEach(inp => {
+                    inp.className = 'otp-input wrong';
+                    setTimeout(() => inp.className = 'otp-input', 500);
+                });
+                showNotification('❌ الكود غير صحيح، حاول مرة أخرى', 'error');
+                dom.otpInputs.forEach(inp => inp.value = '');
+                dom.otpInputs[0].focus();
+            }
+        }
+
+        async function resendOtp() {
+            if (dom.resendOtpBtn.disabled) return;
+
+            const otp = generateOTP();
+            state.otpCode = otp;
+
+            dom.resendOtpBtn.disabled = true;
+            dom.resendOtpBtn.textContent = '⏳ جاري الإرسال...';
+
+            const sent = await sendSMS(state.pendingPhone, otp);
+
+            dom.resendOtpBtn.textContent = '🔄 إعادة إرسال الكود';
+
+            if (!sent) {
+                showNotification('⚠️ فشل إرسال الكود، حاول مرة أخرى', 'error');
+                dom.resendOtpBtn.disabled = false;
+                return;
+            }
+
+            dom.otpInputs.forEach(inp => inp.value = '');
+            dom.otpInputs[0].focus();
+            startOtpTimer();
+            showNotification('📨 تم إعادة إرسال الكود', 'info');
+        }
+
+        // ============================================================
+        // GAME LOGIC
+        // ============================================================
+        function createGameItems() {
+            const area = dom.gameArea;
+            area.innerHTML = '';
+            state.gameItems = [];
+            state.clickedItems = new Set();
+
+            const numItems = 25;
+            const coffeeCount = 12;
+            const items = [];
+            for (let i = 0; i < coffeeCount; i++) items.push({ type: 'coffee' });
+            for (let i = 0; i < numItems - coffeeCount; i++) items.push({ type: 'distractor' });
+
+            for (let i = items.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [items[i], items[j]] = [items[j], items[i]];
+            }
+
+            const areaWidth = area.clientWidth || 380;
+            const areaHeight = area.clientHeight || 400;
+            const itemSize = 60;
+            const padding = 8;
+            const cols = Math.floor(areaWidth / (itemSize + 10));
+            const rows = Math.ceil(numItems / cols);
+            const cellWidth = areaWidth / cols;
+            const cellHeight = areaHeight / rows;
+
+            items.forEach((item, index) => {
+                const el = document.createElement('div');
+                el.className = `game-item ${item.type}`;
+                const col = index % cols;
+                const row = Math.floor(index / cols);
+                const x = col * cellWidth + (cellWidth - itemSize) / 2 + (Math.random() - 0.5) * 12;
+                const y = row * cellHeight + (cellHeight - itemSize) / 2 + (Math.random() - 0.5) * 12;
+                const maxX = areaWidth - itemSize - padding;
+                const maxY = areaHeight - itemSize - padding;
+                el.style.left = Math.max(padding, Math.min(maxX, x)) + 'px';
+                el.style.top = Math.max(padding, Math.min(maxY, y)) + 'px';
+                el.dataset.type = item.type;
+                el.dataset.index = index;
+
+                el.addEventListener('click', (e) => handleItemClick(e, el));
+                el.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    handleItemClick(e, el);
+                });
+
+                area.appendChild(el);
+                state.gameItems.push(el);
+            });
+
+            dom.targetScore.textContent = CONFIG.TARGET_SCORE;
+        }
+
+        function handleItemClick(e, el) {
+            if (!state.isPlaying) return;
+            if (state.clickedItems.has(el.dataset.index)) return;
+
+            state.clickedItems.add(el.dataset.index);
+            const isCoffee = el.dataset.type === 'coffee';
+            const rect = el.getBoundingClientRect();
+            const areaRect = dom.gameArea.getBoundingClientRect();
+
+            if (isCoffee) {
+                state.score++;
+                el.classList.add('pop');
+                showScoreAnimation(rect.left - areaRect.left + 30, rect.top - areaRect.top + 30, '+1 ☕', '#4CAF50');
+                setTimeout(() => el.remove(), 300);
+            } else {
+                state.score = Math.max(0, state.score - 1);
+                el.classList.add('pop');
+                showScoreAnimation(rect.left - areaRect.left + 30, rect.top - areaRect.top + 30, '-1 ❌', '#ff6b6b');
+                setTimeout(() => el.remove(), 300);
+            }
+
+            dom.score.textContent = state.score;
+
+            if (state.score >= CONFIG.TARGET_SCORE) {
+                endGame(true);
+            }
+        }
+
+        function showScoreAnimation(x, y, text, color) {
+            const anim = document.createElement('div');
+            anim.className = 'score-anim';
+            anim.textContent = text;
+            anim.style.cssText = `left: ${x}px; top: ${y}px; color: ${color}; font-size: 28px;`;
+            dom.gameArea.appendChild(anim);
+            setTimeout(() => anim.remove(), 900);
+        }
+
+        function startGame() {
+            state.score = 0;
+            state.timer = CONFIG.GAME_DURATION;
+            state.isPlaying = true;
+            dom.score.textContent = '0';
+            dom.timer.textContent = state.timer;
+            dom.timer.classList.remove('warning');
+
+            showScreen('gameScreen');
+            createGameItems();
+
+            state.timerInterval = setInterval(() => {
+                state.timer--;
+                dom.timer.textContent = state.timer;
+                if (state.timer <= 5) dom.timer.classList.add('warning');
+                if (state.timer <= 0) endGame(false);
+            }, 1000);
+        }
+
+        function endGame(won) {
+            if (!state.isPlaying) return;
+            state.isPlaying = false;
+            clearInterval(state.timerInterval);
+
+            const finalScore = state.score;
+            const prize = getPrize(finalScore);
+            const coupon = generateCoupon();
+
+            const participant = {
+                phone: state.phone,
+                score: finalScore,
+                prize: prize.label,
+                couponCode: coupon,
+                couponStatus: 'unused',
+                createdAt: new Date().toISOString(),
+                discount: prize.discount,
+                emoji: prize.emoji,
+                isVerified: true,
+                verifiedAt: new Date().toISOString()
+            };
+
+            state.participants.push(participant);
+            state.campaign.currentParticipants++;
+            saveData();
+
+            dom.finalScore.textContent = finalScore;
+            dom.prizeValue.textContent = prize.label;
+            dom.couponCode.textContent = coupon;
+
+            const isWin = won || finalScore >= CONFIG.TARGET_SCORE;
+            if (isWin) {
+                dom.resultIcon.textContent = '🎉';
+                dom.resultTitle.textContent = 'مبروك! أنت الفائز!';
+                dom.resultTitle.className = 'result-title win';
+                showConfetti(80);
+            } else {
+                dom.resultIcon.textContent = '💪';
+                dom.resultTitle.textContent = 'محاولة جيدة!';
+                dom.resultTitle.className = 'result-title lose';
+            }
+
+            showScreen('resultScreen');
+            updateUI();
+            window._lastCoupon = coupon;
+            state.isVerified = false;
+        }
+
+        function resetGame() {
+            state.phone = '';
+            state.pendingPhone = '';
+            dom.phoneInput.value = '';
+            clearOtpTimer();
+            dom.otpInputs.forEach(inp => inp.value = '');
+            showScreen('welcomeScreen');
+            updateUI();
+            clearSearch();
+            dom.sendOtpBtn.disabled = false;
+            dom.sendOtpBtn.innerHTML = '📨 أرسل كود التحقق';
+        }
+
+        function copyCoupon() {
+            const code = dom.couponCode.textContent;
+            if (!code || code === 'COF-XXXXX') {
+                showNotification('لا يوجد كود للنسخ', 'error');
+                return;
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(() => {
+                    showNotification('تم نسخ الكود 📋', 'success');
+                }).catch(() => fallbackCopy(code));
+            } else {
+                fallbackCopy(code);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showNotification('تم نسخ الكود 📋', 'success');
+            } catch (e) {
+                showNotification('تعذر النسخ، الرجاء نسخ الكود يدوياً', 'error');
+            }
+            ta.remove();
+        }
+
+        // ============================================================
+        // DASHBOARD
+        // ============================================================
+        function openDashboard() {
+            if (!state.isAdmin) {
+                showNotification('⚠️ الرجاء تسجيل الدخول كأدمن (رقم: ' + CONFIG.ADMIN_PHONE + ')', 'error');
+                dom.phoneInput.focus();
+                return;
+            }
+
+            const overlay = dom.dashboard;
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            renderDashboard();
+            clearSearch();
+            cancelReset();
+        }
+
+        function closeDashboard() {
+            dom.dashboard.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function renderDashboard() {
+            const participants = state.participants;
+            const total = participants.length;
+            const remaining = getRemaining();
+            const winners = participants.filter(p => p.score >= CONFIG.TARGET_SCORE).length;
+            const used = participants.filter(p => p.couponStatus === 'used').length;
+            const verified = participants.filter(p => p.isVerified).length;
+
+            dom.statTotal.textContent = total;
+            dom.statRemaining.textContent = remaining > 0 ? remaining : 0;
+            dom.statWinners.textContent = winners;
+            dom.statUsed.textContent = used;
+            dom.statVerified.textContent = verified;
+
+            if (participants.length === 0) {
+                dom.tableBody.innerHTML =
+                    `<tr><td colspan="6" class="text-center text-muted">لا توجد مشاركات حتى الآن</td></tr>`;
+                return;
+            }
+
+            const sorted = [...participants].reverse();
+            let html = '';
+            sorted.forEach(p => {
+                const isWinner = p.score >= CONFIG.TARGET_SCORE;
+                const badgeClass = p.couponStatus === 'used' ? 'badge-used' : 'badge-unused';
+                const statusLabel = p.couponStatus === 'used' ? '✅ مستخدم' : '⏳ غير مستخدم';
+                const winnerBadge = isWinner ? ' 🏆' : '';
+                const verifiedBadge = p.isVerified ? '✅ موثق' : '⏳ غير موثق';
+                const verifiedClass = p.isVerified ? 'badge-verified' : 'badge-pending';
+                html += `
+                    <tr>
+                        <td>${p.phone}</td>
+                        <td>${p.score}${winnerBadge}</td>
+                        <td>${p.prize}</td>
+                        <td style="font-family: 'Courier New', monospace; font-size: 11px; direction: ltr;">${p.couponCode}</td>
+                        <td><span class="badge ${verifiedClass}">${verifiedBadge}</span></td>
+                        <td><span class="badge ${badgeClass}">${statusLabel}</span></td>
+                    </tr>
+                `;
+            });
+            dom.tableBody.innerHTML = html;
+        }
+
+        // ============================================================
+        // SEARCH
+        // ============================================================
+        function searchParticipant() {
+            const query = dom.searchInput.value.trim();
+            const resultEl = dom.searchResult;
+
+            if (!query) {
+                resultEl.className = 'search-result show not-found';
+                resultEl.innerHTML = '⚠️ الرجاء إدخال كود أو رقم جوال للبحث';
+                return;
+            }
+
+            const participant = findParticipant(query);
+
+            if (!participant) {
+                resultEl.className = 'search-result show not-found';
+                resultEl.innerHTML = `
+                    ❌ لم يتم العثور على مشارك<br>
+                    <span style="font-size: 13px; color: #5a4a3e;">تأكد من الكود أو رقم الجوال</span>
+                `;
+                return;
+            }
+
+            const isUsed = participant.couponStatus === 'used';
+            const statusText = isUsed ? '✅ مستخدم' : '⏳ غير مستخدم';
+            const isWinner = participant.score >= CONFIG.TARGET_SCORE;
+
+            resultEl.className = 'search-result show found';
+            resultEl.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="font-size: 18px; font-weight: 900; color: #f5d6b3;">${participant.emoji || '🎯'} ${participant.prize}</span>
+                    <span class="badge ${isUsed ? 'badge-used' : 'badge-unused'}">${statusText}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">📱 رقم الجوال</span>
+                    <span class="detail-value">${participant.phone}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">⭐ النقاط</span>
+                    <span class="detail-value">${participant.score} ${isWinner ? '🏆' : ''}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">🎁 الجائزة</span>
+                    <span class="detail-value prize-high">${participant.prize}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">💰 قيمة الخصم</span>
+                    <span class="detail-value" style="color: #ffd93d;">${participant.discount || 'غير محدد'}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">🔑 كود الخصم</span>
+                    <span class="detail-value" style="font-family: 'Courier New', monospace; direction: ltr;">${participant.couponCode}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">✅ توثيق الجوال</span>
+                    <span class="detail-value" style="color: ${participant.isVerified ? '#4CAF50' : '#ffd93d'};">${participant.isVerified ? '✅ موثق' : '⏳ غير موثق'}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">📅 تاريخ المشاركة</span>
+                    <span class="detail-value">${participant.createdAt ? new Date(participant.createdAt).toLocaleString('ar') : 'غير محدد'}</span>
+                </div>
+                ${!isUsed ? `
+                    <button class="action-btn" onclick="markCouponAsUsed('${participant.couponCode}')">
+                        ✅ استخدام الكوبون
+                    </button>
+                ` : `
+                    <div style="margin-top: 12px; padding: 10px; background: rgba(76, 175, 80, 0.1); border-radius: 8px; text-align: center; color: #4CAF50;">
+                        ✅ تم استخدام هذا الكوبون في ${participant.usedAt ? new Date(participant.usedAt).toLocaleString('ar') : 'تاريخ غير محدد'}
+                    </div>
+                `}
+            `;
+        }
+
+        function markCouponAsUsed(couponCode) {
+            const participant = findParticipantByCoupon(couponCode);
+            if (!participant) {
+                showNotification('❌ المشارك غير موجود', 'error');
+                return;
+            }
+            if (participant.couponStatus === 'used') {
+                showNotification('⚠️ هذا الكوبون مستخدم مسبقاً', 'error');
+                return;
+            }
+
+            participant.couponStatus = 'used';
+            participant.usedAt = new Date().toISOString();
+            saveData();
+
+            showNotification('✅ تم استخدام الكوبون بنجاح!', 'success');
+            renderDashboard();
+            searchParticipant();
+        }
+
+        function clearSearch() {
+            dom.searchInput.value = '';
+            dom.searchResult.className = 'search-result';
+            dom.searchResult.innerHTML = '';
+        }
+
+        // ============================================================
+        // EVENT LISTENERS
+        // ============================================================
+        dom.otpInputs.forEach((input, index) => {
+            input.addEventListener('input', handleOtpInput);
+            input.addEventListener('keydown', handleOtpInput);
+            input.addEventListener('focus', () => input.select());
+        });
+
+        document.addEventListener('paste', (e) => {
+            const target = e.target;
+            if (!target.classList.contains('otp-input')) return;
+
+            const paste = (e.clipboardData || window.clipboardData).getData('text');
+            const digits = paste.replace(/\D/g, '').slice(0, 6);
+
+            dom.otpInputs.forEach((inp, i) => {
+                inp.value = digits[i] || '';
+            });
+
+            if (digits.length === 6) {
+                dom.verifyOtpBtn.focus();
+            } else {
+                dom.otpInputs[digits.length].focus();
+            }
+            e.preventDefault();
+        });
+
+        dom.sendOtpBtn.addEventListener('click', sendOtp);
+        dom.verifyOtpBtn.addEventListener('click', verifyOtp);
+        dom.resendOtpBtn.addEventListener('click', resendOtp);
+
+        dom.phoneInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendOtp();
+        });
+        dom.phoneInput.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '');
+        });
+
+        dom.searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') searchParticipant();
+        });
+
+        dom.dashboard.addEventListener('click', function(e) {
+            if (e.target === this) closeDashboard();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (dom.dashboard.classList.contains('active')) closeDashboard();
+            }
+        });
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        function init() {
+            loadData();
+
+            if (state.campaign.currentParticipants > CONFIG.MAX_PARTICIPANTS) {
+                state.campaign.currentParticipants = CONFIG.MAX_PARTICIPANTS;
+                saveData();
+            }
+
+            const completed = updateUI();
+            if (completed) showScreen('completedScreen');
+
+            console.log('☕ Coffee Game Challenge - دخول فوري للأدمن');
+            console.log(`🔑 رقم الأدمن: ${CONFIG.ADMIN_PHONE}`);
+            console.log('📱 اكتب الرقم في حقل الجوال واضغط أرسل');
+        }
+
+        // Expose to global
+        window.copyCoupon = copyCoupon;
+        window.resetGame = resetGame;
+        window.openDashboard = openDashboard;
+        window.closeDashboard = closeDashboard;
+        window.searchParticipant = searchParticipant;
+        window.clearSearch = clearSearch;
+        window.markCouponAsUsed = markCouponAsUsed;
+        window.goBackToWelcome = goBackToWelcome;
+        window.sendOtp = sendOtp;
+        window.verifyOtp = verifyOtp;
+        window.resendOtp = resendOtp;
+        window.resetAllData = resetAllData;
+        window.confirmReset = confirmReset;
+        window.cancelReset = cancelReset;
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+
+</body>
+</html>
